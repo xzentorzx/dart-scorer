@@ -1,0 +1,257 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum GameMode {
+  X01
+  CRICKET
+  AROUND_THE_CLOCK
+}
+
+enum GameStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum OutRule {
+  SINGLE_OUT
+  DOUBLE_OUT
+}
+
+enum CricketVariant {
+  STANDARD
+  NO_SCORE
+  CUT_THROAT
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  passwordHash   String
+  handle         String   @unique
+  displayName    String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  profile        Profile?
+  accounts       Account[]
+  sessions       Session[]
+
+  sentFriendRequests      FriendRequest[] @relation("SentFriendRequests")
+  receivedFriendRequests  FriendRequest[] @relation("ReceivedFriendRequests")
+
+  friendshipsA   Friendship[] @relation("FriendshipsA")
+  friendshipsB   Friendship[] @relation("FriendshipsB")
+
+  createdGames        Game[]            @relation("CreatedGames")
+  gameParticipants    GameParticipant[]
+  sentGameInvites     GameInvite[]      @relation("SentGameInvites")
+  receivedGameInvites GameInvite[]      @relation("ReceivedGameInvites")
+
+  turns         Turn[]
+  dartThrows    DartThrow[]
+  legWins       Leg[]             @relation("LegWinner")
+}
+
+model Profile {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  bio        String   @default("")
+  avatarUrl  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model FriendRequest {
+  id           String              @id @default(cuid())
+  fromUserId   String
+  toUserId     String
+  status       FriendRequestStatus @default(PENDING)
+  createdAt    DateTime            @default(now())
+  respondedAt  DateTime?
+
+  fromUser User @relation("SentFriendRequests", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser   User @relation("ReceivedFriendRequests", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@unique([fromUserId, toUserId])
+}
+
+model Friendship {
+  id          String   @id @default(cuid())
+  userAId     String
+  userBId     String
+  createdAt   DateTime @default(now())
+
+  userA User @relation("FriendshipsA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB User @relation("FriendshipsB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  @@unique([userAId, userBId])
+}
+
+model Game {
+  id           String     @id @default(cuid())
+  mode         GameMode
+  status       GameStatus @default(PENDING)
+  settingsJson Json
+  stateJson    Json?
+  createdById  String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  startedAt    DateTime?
+  completedAt  DateTime?
+
+  createdBy    User              @relation("CreatedGames", fields: [createdById], references: [id], onDelete: Cascade)
+  participants GameParticipant[]
+  invites      GameInvite[]
+  legs         Leg[]
+  turns        Turn[]
+  dartThrows   DartThrow[]
+}
+
+model GameParticipant {
+  id         String       @id @default(cuid())
+  gameId     String
+  userId     String
+  order      Int
+  status     InviteStatus @default(PENDING)
+  acceptedAt DateTime?
+
+  game       Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user       User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, userId])
+  @@unique([gameId, order])
+}
+
+model GameInvite {
+  id          String       @id @default(cuid())
+  gameId      String
+  fromUserId  String
+  toUserId    String
+  status      InviteStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+  respondedAt DateTime?
+
+  game      Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  fromUser  User @relation("SentGameInvites", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser    User @relation("ReceivedGameInvites", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, toUserId])
+}
+
+model Leg {
+  id          String   @id @default(cuid())
+  gameId      String
+  index       Int
+  winnerId    String?
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+
+  game    Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  winner  User? @relation("LegWinner", fields: [winnerId], references: [id], onDelete: SetNull)
+
+  turns   Turn[]
+
+  @@unique([gameId, index])
+}
+
+model Turn {
+  id               String   @id @default(cuid())
+  gameId           String
+  legId            String?
+  playerId         String
+  turnNumber       Int
+  mode             GameMode
+  startedValue     Int?
+  endedValue       Int?
+  totalScore       Int      @default(0)
+  busted           Boolean  @default(false)
+  checkoutAttempt  Boolean  @default(false)
+  checkoutSuccess  Boolean  @default(false)
+  checkoutValue    Int?
+  marksGained      Int      @default(0)
+  payloadJson      Json?
+  createdAt        DateTime @default(now())
+
+  game      Game  @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  leg       Leg?  @relation(fields: [legId], references: [id], onDelete: SetNull)
+  player    User  @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  darts     DartThrow[]
+
+  @@unique([gameId, turnNumber])
+}
+
+model DartThrow {
+  id         String   @id @default(cuid())
+  turnId     String
+  gameId     String
+  playerId   String
+  dartIndex  Int
+  value      Int
+  multiplier Int
+  score      Int
+  target     String?
+  createdAt  DateTime @default(now())
+
+  turn   Turn @relation(fields: [turnId], references: [id], onDelete: Cascade)
+  game   Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  player User @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([turnId, dartIndex])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}

@@ -1,0 +1,139 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --font-sans: "Unica77 Cohere Web", "Inter", "Arial", ui-sans-serif, system-ui, sans-serif;
+  --font-geist-mono: "CohereMono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  --background: #ffffff;
+  --foreground: #212121;
+  --card: #ffffff;
+  --card-foreground: #212121;
+  --popover: #ffffff;
+  --popover-foreground: #212121;
+  --primary: #17171c;
+  --primary-foreground: #ffffff;
+  --secondary: #eeece7;
+  --secondary-foreground: #17171c;
+  --muted: #f6f6f4;
+  --muted-foreground: #75758a;
+  --accent: #edfce9;
+  --accent-foreground: #17171c;
+  --destructive: #b30000;
+  --border: #d9d9dd;
+  --input: #e5e7eb;
+  --ring: #4c6ee6;
+  --chart-1: #003c33;
+  --chart-2: #071829;
+  --chart-3: #1863dc;
+  --chart-4: #ff7759;
+  --chart-5: #93939f;
+  --radius: 0.5rem;
+  --sidebar: #17171c;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #17171c;
+  --sidebar-accent: #003c33;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #2d2d34;
+  --sidebar-ring: #4c6ee6;
+}
+
+.dark {
+  --background: #ffffff;
+  --foreground: #212121;
+  --card: #ffffff;
+  --card-foreground: #212121;
+  --popover: #ffffff;
+  --popover-foreground: #212121;
+  --primary: #17171c;
+  --primary-foreground: #ffffff;
+  --secondary: #eeece7;
+  --secondary-foreground: #17171c;
+  --muted: #f6f6f4;
+  --muted-foreground: #75758a;
+  --accent: #edfce9;
+  --accent-foreground: #17171c;
+  --destructive: #b30000;
+  --border: #d9d9dd;
+  --input: #e5e7eb;
+  --ring: #4c6ee6;
+  --chart-1: #003c33;
+  --chart-2: #071829;
+  --chart-3: #1863dc;
+  --chart-4: #ff7759;
+  --chart-5: #93939f;
+  --sidebar: #17171c;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #17171c;
+  --sidebar-accent: #003c33;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #2d2d34;
+  --sidebar-ring: #4c6ee6;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    background-image: linear-gradient(to bottom, #ffffff, #ffffff 70%, #f6f6f4);
+  }
+  html {
+    @apply font-sans;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.02em;
+  }
+}
